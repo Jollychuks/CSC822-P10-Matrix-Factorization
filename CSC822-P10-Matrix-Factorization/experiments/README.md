@@ -1,0 +1,1 @@
+Run from the repository root: `python -m experiments.compare_models` for the complete comparison or `python -m experiments.factor_sweep` for validation only. See the root README for parameters and output files.
