@@ -1,13 +1,23 @@
-"""Plot factor-count validation RMSE without touching the official test split."""
+"""Validation-only Figure 4-style factor sweep (official test untouched)."""
 
 import argparse
-from experiments.common import evaluate, plot_sweep
+from experiments.compare_models import DEFAULT_FACTORS, evaluate
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--factors", type=int, nargs="+", default=[5, 10, 20])
-    parser.add_argument("--max-epochs", type=int, default=50)
+    parser.add_argument("--variants", nargs="+", default=["basic", "bias", "implicit", "temporal"])
+    parser.add_argument("--factors", type=int, nargs="+", default=list(DEFAULT_FACTORS))
+    parser.add_argument("--max-epochs", type=int, default=200)
+    parser.add_argument("--patience", type=int, default=30)
+    parser.add_argument("--learning-rate", type=float, default=0.005)
+    parser.add_argument("--regularization", type=float, default=0.05)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--implicit-mode", choices=["online", "delayed"], default="online")
+    parser.add_argument("--output-dir", default="results/validation_only")
     args = parser.parse_args()
-    rows, _ = evaluate(factors=args.factors, max_epochs=args.max_epochs, use_test=False)
-    plot_sweep(rows)
+    evaluate(variants=args.variants, factors=args.factors, seed=args.seed,
+             max_epochs=args.max_epochs, patience=args.patience,
+             lr=args.learning_rate, reg=args.regularization,
+             implicit_mode=args.implicit_mode,
+             use_test=False, output_dir=args.output_dir)

@@ -2,7 +2,10 @@
 import unittest
 import numpy as np
 import pandas as pd
-from src.models import MatrixFactorization
+from src.mf_basic import BasicMF
+from src.mf_bias import BiasMF
+from src.mf_implicit import ImplicitMF
+from src.mf_temporal import TemporalMF
 from src.metrics import calculate_rmse
 
 class ModelTests(unittest.TestCase):
@@ -17,28 +20,37 @@ class ModelTests(unittest.TestCase):
                                  "timestamp": [900172800, 900172800, 900172800]})
 
     def test_variants_fit_and_are_reproducible(self):
-        for variant in ("basic", "bias", "implicit", "temporal"):
+        for variant, cls in (("basic", BasicMF), ("bias", BiasMF),
+                             ("implicit", ImplicitMF), ("temporal", TemporalMF)):
             with self.subTest(variant=variant):
                 def fit():
-                    return MatrixFactorization(variant=variant, factors=3,
+                    return cls(factors=3,
                                                max_epochs=4, patience=2).fit(self.train, self.val)
                 first, second = fit(), fit()
                 self.assertTrue(np.array_equal(first.predict(self.val), second.predict(self.val)))
                 self.assertTrue(np.isfinite(calculate_rmse(self.val.rating, first.predict(self.val))))
                 self.assertGreaterEqual(first.best_epoch, 1)
+                self.assertEqual(len(first.history_train_rmse), len(first.history_rmse))
+                self.assertTrue(np.isfinite(first.history_train_rmse).all())
 
     def test_implicit_history_uses_training_only(self):
         train = self.train[self.train.user_id != 0].copy().reset_index(drop=True)
         train.loc[len(train)] = [0, 0, 3, 900000000]
-        model = MatrixFactorization(variant="implicit", factors=2,
+        model = ImplicitMF(factors=2,
                                     max_epochs=2).fit(train, self.val)
         self.assertEqual(model.history[0].tolist(), [0])
 
     def test_temporal_reference_is_train_only(self):
-        model = MatrixFactorization(variant="temporal", factors=2,
+        model = TemporalMF(factors=2,
                                     max_epochs=2).fit(self.train, self.val)
         expected = np.mean(self.train[self.train.user_id == 0].timestamp) / 86400
         self.assertAlmostEqual(model.mean_day[0], expected)
+
+    def test_plain_model_predicts_only_factor_dot_product(self):
+        model = BasicMF(factors=2, max_epochs=2).fit(self.train, self.val)
+        user, item = int(self.val.user_id.iloc[0]), int(self.val.item_id.iloc[0])
+        expected = np.clip(model.p[user] @ model.q[item], 1.0, 5.0)
+        self.assertAlmostEqual(model.predict(self.val)[0], expected)
 
 if __name__ == "__main__":
     unittest.main()
