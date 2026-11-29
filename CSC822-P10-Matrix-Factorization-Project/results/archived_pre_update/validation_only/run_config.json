@@ -1,0 +1,32 @@
+{
+  "dataset": "MovieLens-100K",
+  "official_fold": 1,
+  "train_count": 72000,
+  "validation_count": 8000,
+  "test_count": 20000,
+  "split_seed": 42,
+  "initialization_seed": 42,
+  "factors": [
+    5,
+    10,
+    20
+  ],
+  "variants": [
+    "basic",
+    "bias",
+    "implicit",
+    "temporal"
+  ],
+  "learning_rate": 0.005,
+  "regularization": 0.05,
+  "max_epochs": 50,
+  "patience": 7,
+  "selection": "minimum validation RMSE across factor counts; checkpoint at best validation epoch",
+  "test_policy": "test untouched",
+  "clip_predictions_to": [
+    1,
+    5
+  ],
+  "implicit_history": "training ratings only",
+  "temporal_drift": "signed absolute day deviation /365 to power 0.4"
+}
