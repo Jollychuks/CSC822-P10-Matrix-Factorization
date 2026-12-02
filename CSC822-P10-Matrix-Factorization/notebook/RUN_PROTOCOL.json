@@ -1,0 +1,48 @@
+{
+  "project": "CS 822 P10 Matrix Factorization",
+  "protocol_revision": "team fixed sweep plus independent validation tuning",
+  "dataset": "MovieLens-100K",
+  "fold": 1,
+  "seed": 42,
+  "split_seed": 42,
+  "train": 72000,
+  "validation": 8000,
+  "held_out_test": 20000,
+  "models": [
+    "basic",
+    "bias",
+    "implicit",
+    "temporal"
+  ],
+  "max_epochs": 200,
+  "patience": 30,
+  "fixed_sweep": {
+    "factors": [
+      5,
+      10,
+      20,
+      40,
+      80
+    ],
+    "learning_rate": 0.005,
+    "regularization": 0.05
+  },
+  "tuned_selection": {
+    "factors": [
+      80
+    ],
+    "learning_rates": [
+      0.003,
+      0.005,
+      0.01
+    ],
+    "regularizations": [
+      0.02,
+      0.05,
+      0.1
+    ]
+  },
+  "experiment_isolation": "Separate output and checkpoint directories for fixed sweep, tuning, temporal, and implicit ablation",
+  "final_test": "Only after validation selection; loads chosen checkpoints without training",
+  "reuse_previous_results": false
+}
