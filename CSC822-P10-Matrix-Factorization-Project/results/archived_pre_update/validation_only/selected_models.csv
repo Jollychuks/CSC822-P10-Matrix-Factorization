@@ -1,6 +1,0 @@
-variant,factors,validation_rmse,best_epoch,test_rmse
-global_mean,0,1.107825008744612,0,
-basic,5,0.9168623860704336,46,
-bias,20,0.9116749226180261,49,
-implicit,20,0.8988942291721291,28,
-temporal,20,0.909676787030671,49,
